@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desmos Clone | By Bhagwati Sharan Pandey</title>
+    
+    <meta name="description" content="Advanced Desmos-style Graphing Calculator developed by Bhagwati Sharan Pandey.">
+    <meta name="author" content="Bhagwati Sharan Pandey">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1e1e24;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Header Badge */
+        header {
+            background: #0f0f12;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333;
+        }
+
+        header h1 {
+            font-size: 18px;
+            color: #38bdf8;
+        }
+
+        .owner-tag {
+            font-size: 12px;
+            background: #a855f7;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Main Workspace Split (Desmos Style) */
+        .workspace {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 80px);
+        }
+
+        /* Left Control Panel */
+        .sidebar {
+            width: 350px;
+            background: #17171c;
+            border-right: 2px solid #333;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            background: #22222b;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+
+        .input-group input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .btn-plot {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Built-in Mathematical Keypad */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: #0f0f12;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .keypad button {
+            padding: 10px;
+            background: #2a2a35;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .keypad button:active { background: #3b3b4a; }
+        .keypad .btn-op { color: #38bdf8; background: #22222b; }
+        .keypad .btn-clear { background: #ef4444; }
+
+        /* Right Graph Area */
+        .graph-area {
+            flex: 1;
+            background: #ffffff;
+            position: relative;
+            padding: 10px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Footer Copyright */
+        footer {
+            background: #0f0f12;
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            color: #aaa;
+            border-top: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pandey Graphing Workspace (Desmos Engine)</h1>
+        <div class="owner-tag">BY BHAGWATI SHARAN PANDEY</div>
+    </header>
+
+    <div class="workspace">
+        <div class="sidebar">
+            <h3>Enter Equations</h3>
+            <div class="input-group">
+                <input type="text" id="eq1" value="sin(x)" placeholder="y = sin(x)">
+            </div>
+            <div class="input-group">
+                <input type="text" id="eq2" value="x^2" placeholder="y = x^2">
+            </div>
+            <button class="btn-plot" onclick="plotAllGraphs()">PLOT GRAPH</button>
+
+            <div class="keypad">
+                <button onclick="insert('sin(')">sin</button>
+                <button onclick="insert('cos(')">cos</button>
+                <button onclick="insert('tan(')">tan</button>
+                <button class="btn-clear" onclick="clearInput()">C</button>
+                
+                <button onclick="insert('log(')">log</button>
+                <button onclick="insert('ln(')">ln</button>
+                <button onclick="insert('sqrt(')">√</button>
+                <button class="btn-op" onclick="insert('/')">/</button>
+
+                <button onclick="insert('7')">7</button>
+                <button onclick="insert('8')">8</button>
+                <button onclick="insert('9')">9</button>
+                <button class="btn-op" onclick="insert('*')">*</button>
+
+                <button onclick="insert('4')">4</button>
+                <button onclick="insert('5')">5</button>
+                <button onclick="insert('6')">6</button>
+                <button class="btn-op" onclick="insert('-')">-</button>
+
+                <button onclick="insert('1')">1</button>
+                <button onclick="insert('2')">2</button>
+                <button onclick="insert('3')">3</button>
+                <button class="btn-op" onclick="insert('+')">+</button>
+
+                <button onclick="insert('x')">X</button>
+                <button onclick="insert('0')">0</button>
+                <button onclick="insert('.')">.</button>
+                <button class="btn-op" onclick="insert('^')">^</button>
+            </div>
+            <div style="font-size:11px; color:#aaa; text-align:center;">💡 Click inside any input box above, then use this keypad to type.</div>
+        </div>
+
+        <div class="graph-area">
+            <canvas id="desmosChart"></canvas>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Bhagwati Sharan Pandey. All Rights Reserved. Designed & Developed by Bhagwati Sharan Pandey.
+    </footer>
+
+    <script>
+        let chartInstance;
+        let activeInputId = 'eq1';
+
+        // Track which input box is currently selected
+        document.getElementById('eq1').addEventListener('focus', () => activeInputId = 'eq1');
+        document.getElementById('eq2').addEventListener('focus', () => activeInputId = 'eq2');
+
+        function insert(val) {
+            document.getElementById(activeInputId).value += val;
+        }
+
+        function clearInput() {
+            document.getElementById(activeInputId).value = '';
+        }
+
+        function generateData(expression) {
+            const xValues = [];
+            const yValues = [];
+            for (let x = -20; x <= 20; x += 0.1) {
+                xValues.push(Number(x.toFixed(2)));
+                try {
+                    let y = math.evaluate(expression, { x: x });
+                    // Prevent giant values from breaking the view
+                    if (Math.abs(y) > 50) y = null;
+                    yValues.push(y);
+                } catch (e) {
+                    yValues.push(null);
+                }
+            }
+            return { xValues, yValues };
+        }
+
+        function plotAllGraphs() {
+            const expr1 = document.getElementById('eq1').value;
+            const expr2 = document.getElementById('eq2').value;
+
+            const data1 = generateData(expr1);
+            const data2 = generateData(expr2);
+
+            if (chartInstance) { chartInstance.destroy(); }
+
+            const ctx = document.getElementById('desmosChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data1.xValues,
+                    datasets: [
+                        {
+                            label: `y = ${expr1}`,
+                            data: data1.yValues,
+                            borderColor: '#38bdf8',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            fill: false,
+                            spanGaps: true
+                        },
+                        {
+                            label: `y = ${expr2}`,
+                            data: data2.yValues,
+                            borderColor: '#ef4444',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            fill: false,
+                            spanGaps: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { type: 'linear', min: -10, max: 10, position: 'center', grid: { color: '#ddd' } },
+                        y: { type: 'linear', min: -10, max: 10, position: 'center', grid: { color: '#ddd' } }
+                    },
+                    plugins: {
+                        zoom: {
+                            pan: { enabled: true, mode: 'xy' },
+                            zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'xy' }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = plotAllGraphs;
+    </script>
+</body>
+</html>
